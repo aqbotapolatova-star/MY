@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dasturiy Ta'minotda Sifat Boshqarish</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181c24;
+      --accent: #00e5a0;
+      --accent2: #0080ff;
+      --accent3: #ff4d6d;
+      --text: #e8eaf0;
+      --text-muted: #7a8099;
+      --border: rgba(255,255,255,0.07);
+      --glow: 0 0 40px rgba(0,229,160,0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px;
+      background: rgba(10,12,16,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .nav-logo span { color: var(--text); }
+
+    nav ul {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,128,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(0,229,160,0.06) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 780px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,160,0.1);
+      border: 1px solid rgba(0,229,160,0.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      margin-top: 24px;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-cta {
+      margin-top: 44px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #0a0c10;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,229,160,0.3);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.2);
+      color: var(--accent);
+    }
+
+    .hero-stats {
+      position: absolute;
+      right: 60px;
+      bottom: 80px;
+      display: flex;
+      gap: 48px;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 60px; }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin-bottom: 60px;
+    }
+
+    /* ── WHAT IS QM ── */
+    .what-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .what-cell {
+      background: var(--surface);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .what-cell:hover { background: var(--surface2); }
+
+    .what-cell::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: linear-gradient(180deg, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .what-cell:hover::before { opacity: 1; }
+
+    .cell-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .cell-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .cell-text { font-size: 0.92rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── PROCESS ── */
+    .process-section { background: var(--surface); }
+
+    .process-timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .process-timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 8px; bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2), var(--accent3));
+    }
+
+    .process-step {
+      position: relative;
+      margin-bottom: 52px;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.5s, transform 0.5s;
+    }
+
+    .process-step.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .step-dot {
+      position: absolute;
+      left: -34px; top: 4px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 14px rgba(0,229,160,0.5);
+    }
+
+    .step-num {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-desc { font-size: 0.93rem; color: var(--text-muted); max-width: 560px; }
+
+    /* ── PRINCIPLES ── */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .principle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .principle-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,229,160,0.3);
+    }
+
+    .principle-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(0,229,160,0.04), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .principle-card:hover::after { opacity: 1; }
+
+    .card-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: rgba(0,229,160,0.12);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-text { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── METHODS ── */
+    .methods-section { background: var(--surface); }
+
+    .methods-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .method-item {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      transition: border-color 0.3s;
+    }
+
+    .method-item:hover { border-color: rgba(0,128,255,0.3); }
+
+    .method-icon {
+      width: 44px; height: 44px;
+      background: rgba(0,128,255,0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .method-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .method-text { font-size: 0.87rem; color: var(--text-muted); }
+
+    /* ── TOOLS ── */
+    .tools-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tool-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: border-color 0.2s, color 0.2s;
+      cursor: default;
+    }
+
+    .tool-pill:hover {
+      border-color: rgba(0,229,160,0.4);
+      color: var(--accent);
+    }
+
+    .tool-emoji { font-size: 1.1rem; }
+
+    /* ── METRICS ── */
+    .metrics-section {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metrics-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 80% at 70% 50%, rgba(0,128,255,0.05), transparent);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .metric-box {
+      background: var(--surface);
+      padding: 40px 32px;
+      text-align: center;
+      transition: background 0.3s;
+    }
+
+    .metric-box:hover { background: var(--surface2); }
+
+    .metric-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric-val.green { color: var(--accent); }
+    .metric-val.blue { color: var(--accent2); }
+    .metric-val.red { color: var(--accent3); }
+
+    .metric-label { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* ── STANDARDS ── */
+    .standards-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .std-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .std-badge {
+      display: inline-block;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .std-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .std-text { font-size: 0.87rem; color: var(--text-muted); }
+
+    .std-card::before {
+      content: '';
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(0,229,160,0.04);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .footer-text { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      nav ul { display: none; }
+      section, .hero { padding: 80px 24px; }
+      .what-grid, .principles-grid, .methods-list, .standards-cards { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .hero-stats { position: static; margin-top: 48px; justify-content: flex-start; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">SQM<span>—Pro</span></div>
+    <ul>
+      <li><a href="#nima">Nima</a></li>
+      <li><a href="#jarayon">Jarayon</a></li>
+      <li><a href="#tamoyillar">Tamoyillar</a></li>
+      <li><a href="#metodlar">Metodlar</a></li>
+      <li><a href="#standartlar">Standartlar</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="bosh">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Dasturiy Ta'minot Muhandisligi</div>
+      <h1>Dasturiy Ta'minotni<br/>Ishlab Chiqishda<br/><em>Sifat Boshqarish</em></h1>
+      <p class="hero-desc">
+        Yuqori sifatli dasturiy mahsulot yaratish uchun zamonaviy metodologiyalar, jarayonlar va amaliyotlar haqida to'liq ma'lumot.
+      </p>
+      <div class="hero-cta">
+        <a href="#jarayon" class="btn-primary">Jarayonni Ko'rish ↓</a>
+        <a href="#metodlar" class="btn-secondary">Metodlar →</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">7+</div>
+        <div class="stat-label">Asosiy bosqich</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">ISO</div>
+        <div class="stat-label">9001 Standart</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Uzluksiz yaxshilash</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIMA -->
+  <section id="nima">
+    <div class="section-tag">01 — Asoslar</div>
+    <h2>Sifat Boshqarish Nima?</h2>
+    <p class="section-desc">Dasturiy ta'minotda sifat boshqarish — mahsulot talablarga javob berishini ta'minlash uchun qo'llaniladigan yondashuv va jarayonlar majmui.</p>
+    <div class="what-grid reveal">
+      <div class="what-cell">
+        <span class="cell-icon">🎯</span>
+        <div class="cell-title">Sifat Rejalashtirish (QP)</div>
+        <p class="cell-text">Loyiha boshida sifat maqsadlarini belgilash, sifat standartlarini tanlash va qo'llaniladigan jarayonlarni aniqlash. Barcha sifat faoliyatiga asos bo'lib xizmat qiladi.</p>
+      </div>
+      <div class="what-cell">
+        <span class="cell-icon">🔍</span>
+        <div class="cell-title">Sifatni Ta'minlash (QA)</div>
+        <p class="cell-text">Jarayonlarni kuzatish va auditlash orqali dasturiy ta'minot to'g'ri ishlab chiqilayotganini ta'minlash. Proaktiv yondashuv — muammoni oldini olish.</p>
+      </div>
+      <div class="what-cell">
+        <span class="cell-icon">🧪</span>
+        <div class="cell-title">Sifatni Nazorat Qilish (QC)</div>
+        <p class="cell-text">Tayyor mahsulotni sinab ko'rish va nosozliklarni aniqlash. Reaktiv yondashuv — tayyor mahsulotdagi nuqsonlarni topish va tuzatish.</p>
+      </div>
+      <div class="what-cell">
+        <span class="cell-icon">📈</span>
+        <div class="cell-title">Uzluksiz Yaxshilash (CI)</div>
+        <p class="cell-text">PDCA (Reja-Bajar-Tekshir-Harakat) siklidan foydalanib, jarayonlarni doimiy ravishda takomillashtirish va mukammallikka intilish.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JARAYON -->
+  <section id="jarayon" class="process-section">
+    <div class="section-tag">02 — Bosqichlar</div>
+    <h2>Sifat Boshqarish Jarayoni</h2>
+    <p class="section-desc">Dasturiy ta'minot hayot siklining har bir bosqichida sifatni ta'minlash uchun tizimli yondashuv.</p>
+    <div class="process-timeline">
+      <div class="process-step">
+        <div class="step-dot"></div>
+        <div class="step-num">Bosqich 01</div>
+        <div class="step-title">Talablarni Tahlil Qilish</div>
+        <p class="step-desc">Mijoz talablarini to'liq va aniq tushunish. Funksional va funksional bo'lmagan talablarni hujjatlashtirish, ularni o'lchov mezonlariga aylantirish.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: var(--accent2); box-shadow: 0 0 14px rgba(0,128,255,0.5)"></div>
+        <div class="step-num">Bosqich 02</div>
+        <div class="step-title">Sifat Rejasi Tuzish</div>
+        <p class="step-desc">Qo'llaniladigan sifat standartlari, sinov strategiyasi, resurslar, jadvali va javobgarlik matritsasini o'z ichiga olgan keng qamrovli reja tuzish.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,0.5)"></div>
+        <div class="step-num">Bosqich 03</div>
+        <div class="step-title">Dizayn Ko'rib Chiqish</div>
+        <p class="step-desc">Arxitektura va dizayn yechimlarini sifat nuqtai nazaridan baholash. Texnik qarzdorlik, masshtablilik va xavfsizlik muammolarini erta aniqlash.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: #f59e0b; box-shadow: 0 0 14px rgba(245,158,11,0.5)"></div>
+        <div class="step-num">Bosqich 04</div>
+        <div class="step-title">Kodni Ko'rib Chiqish</div>
+        <p class="step-desc">Hamkasblar tomonidan kod tekshiruvi (peer review), statik tahlil vositalari va kodlash standartlariga rioya qilishini ta'minlash.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: var(--accent3); box-shadow: 0 0 14px rgba(255,77,109,0.5)"></div>
+        <div class="step-num">Bosqich 05</div>
+        <div class="step-title">Sinov (Testing)</div>
+        <p class="step-desc">Birlik, integratsiya, sistema va qabul sinov turlarini o'tkazish. Avtomatlashtirilgan va qo'lda sinov usullarini birlashtirish.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: var(--accent); box-shadow: 0 0 14px rgba(0,229,160,0.5)"></div>
+        <div class="step-num">Bosqich 06</div>
+        <div class="step-title">Muammolarni Kuzatish</div>
+        <p class="step-desc">Topilgan nuqsonlarni tizimli ravishda ro'yxatga olish, ustunlashtirish, ularga mas'ullarni belgilash va hal etilishini monitoring qilish.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot" style="background: var(--accent2); box-shadow: 0 0 14px rgba(0,128,255,0.5)"></div>
+        <div class="step-num">Bosqich 07</div>
+        <div class="step-title">Chiqarish va Retrospektiv</div>
+        <p class="step-desc">Mahsulotni chiqarish mezonlarini baholash, post-mortem tahlil o'tkazish va keyingi sikllar uchun darslar ajratib olish.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAMOYILLAR -->
+  <section id="tamoyillar">
+    <div class="section-tag">03 — Tamoyillar</div>
+    <h2>Asosiy Tamoyillar</h2>
+    <p class="section-desc">Samarali sifat boshqaruv tizimini qurishda e'tiborga olinishi zarur bo'lgan fundamental tamoyillar.</p>
+    <div class="principles-grid reveal">
+      <div class="principle-card">
+        <div class="card-num">01</div>
+        <div class="card-title">Mijozga Yo'nalganlik</div>
+        <p class="card-text">Sifatning asosiy mezoni — mijoz talablari va kutganlarini qondirish. Foydalanuvchi tajribasi har bir qarorning markazida bo'lishi kerak.</p>
+      </div>
+      <div class="principle-card">
+        <div class="card-num">02</div>
+        <div class="card-title">Proaktiv Yondashuv</div>
+        <p class="card-text">Muammolarni kelib chiqqandan keyin hal qilishdan ko'ra, ularning oldini olish ancha arzon va samarali. Erta topish — kech to'lashdan yaxshiroq.</p>
+      </div>
+      <div class="principle-card">
+        <div class="card-num">03</div>
+        <div class="card-title">Ma'lumotlarga Asoslanish</div>
+        <p class="card-text">Qarorlar hissiyotga emas, o'lchov ko'rsatkichlari va aniq ma'lumotlarga asoslanishi kerak. Metrikalar — boshqaruv dasturi.</p>
+      </div>
+      <div class="principle-card">
+        <div class="card-num">04</div>
+        <div class="card-title">Jamoaviy Mas'uliyat</div>
+        <p class="card-text">Sifat — faqat test muhandislarining vazifasi emas. Barcha jamoa a'zolari sifatga hissa qo'shadi va javobgarlikni o'z zimmalariga oladi.</p>
+      </div>
+      <div class="principle-card">
+        <div class="card-num">05</div>
+        <div class="card-title">Avtomatlashtirish</div>
+        <p class="card-text">Takrorlanadigan sinov va tekshiruv jarayonlarini avtomatlashtirish inson xatolarini kamaytiradi va tezlikni oshiradi. CI/CD — sifatning tezkorligi.</p>
+      </div>
+      <div class="principle-card">
+        <div class="card-num">06</div>
+        <div class="card-title">Doimiy Yaxshilash</div>
+        <p class="card-text">Hech qachon "yetarli" deb hisoblamang. Har bir sprint, har bir reliz — jarayonlarni yanada yaxshilash imkoniyati. Kaizen — uzluksiz takomil.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- METODLAR -->
+  <section id="metodlar" class="methods-section">
+    <div class="section-tag">04 — Metodlar</div>
+    <h2>Sinov Metodlari</h2>
+    <p class="section-desc">Dasturiy ta'minot sifatini tekshirish uchun qo'llaniladigan asosiy metodlar va yondashuvlar.</p>
+    <div class="methods-list reveal">
+      <div class="method-item">
+        <div class="method-icon">🔬</div>
+        <div>
+          <div class="method-title">Birlik Sinovi (Unit Testing)</div>
+          <p class="method-text">Har bir funksiya va modul alohida sinab ko'riladi. JUnit, PyTest, Jest kabi freymvorklar ishlatiladi. TDD (Test-Driven Development) yondashuvi bilan birgalikda qo'llaniladi.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon">🔗</div>
+        <div>
+          <div class="method-title">Integratsiya Sinovi</div>
+          <p class="method-text">Alohida modullar birgalikda to'g'ri ishlashini tekshirish. API aloqalari, ma'lumotlar bazasi bilan integratsiya va tashqi servislar sinovlari.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon">⚙️</div>
+        <div>
+          <div class="method-title">Sistema Sinovi</div>
+          <p class="method-text">To'liq tizimni yaxlit holda sinash. Funksional va funksional bo'lmagan talablarga (ishlash unumdorligi, xavfsizlik, moslashuvchanlik) muvofiqlikni tekshirish.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon">✅</div>
+        <div>
+          <div class="method-title">Qabul Sinovi (UAT)</div>
+          <p class="method-text">Oxirgi foydalanuvchilar yoki mijozlar tomonidan o'tkaziladigan sinov. Mahsulot biznes talablari va foydalanuvchi kutganlariga javob berishini tasdiqlaydi.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon">🚀</div>
+        <div>
+          <div class="method-title">Ishlash Unumdorligi Sinovi</div>
+          <p class="method-text">Yuklama, stress va chidamlilik sinovlari. Tizim qancha foydalanuvchiga dosh bera olishini aniqlash. Apache JMeter, Gatling kabi vositalar ishlatiladi.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon">🔐</div>
+        <div>
+          <div class="method-title">Xavfsizlik Sinovi</div>
+          <p class="method-text">Zaifliklarni aniqlash, penetratsiya sinovi va OWASP Top 10 tahdidlariga qarshi tekshiruv. Statik va dinamik kod tahlili yordamida amalga oshiriladi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 60px;">
+      <div class="section-tag">Vositalar</div>
+      <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:24px;">Mashhur QA Vositalari</h3>
+      <div class="tools-row reveal">
+        <div class="tool-pill"><span class="tool-emoji">🐛</span> Jira</div>
+        <div class="tool-pill"><span class="tool-emoji">🧪</span> Selenium</div>
+        <div class="tool-pill"><span class="tool-emoji">⚡</span> Cypress</div>
+        <div class="tool-pill"><span class="tool-emoji">🔁</span> Jenkins</div>
+        <div class="tool-pill"><span class="tool-emoji">📊</span> SonarQube</div>
+        <div class="tool-pill"><span class="tool-emoji">🎭</span> Playwright</div>
+        <div class="tool-pill"><span class="tool-emoji">📋</span> TestRail</div>
+        <div class="tool-pill"><span class="tool-emoji">🏗️</span> GitHub Actions</div>
+        <div class="tool-pill"><span class="tool-emoji">🔍</span> OWASP ZAP</div>
+        <div class="tool-pill"><span class="tool-emoji">📦</span> Docker</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="metrics-section">
+    <div class="metrics-bg"></div>
+    <div class="section-tag" style="position:relative">05 — Metrikalar</div>
+    <h2 style="position:relative">Sifat Ko'rsatkichlari</h2>
+    <p class="section-desc" style="position:relative">Dasturiy ta'minot sifatini o'lchash uchun kuzatiladigan asosiy metrikalar.</p>
+    <div class="metrics-grid reveal" style="position:relative">
+      <div class="metric-box">
+        <div class="metric-val green">95%+</div>
+        <div class="metric-label">Kod qamrovi (Test Coverage)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val blue">&lt;0.5%</div>
+        <div class="metric-label">Nuqson zichligi (Defect Density)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" style="color:#a78bfa">&lt;2s</div>
+        <div class="metric-label">O'rtacha javob vaqti</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val red">MTTR</div>
+        <div class="metric-label">O'rtacha tiklash vaqti</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val green">99.9%</div>
+        <div class="metric-label">Tizim mavjudligi (Uptime)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val blue">CSAT</div>
+        <div class="metric-label">Mijoz qoniqishi</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" style="color:#f59e0b">CRE</div>
+        <div class="metric-label">Nuqson tuzatish samarasi</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val red">TCR</div>
+        <div class="metric-label">Sinov holati o'tish foizi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANDARTLAR -->
+  <section id="standartlar">
+    <div class="section-tag">06 — Standartlar</div>
+    <h2>Xalqaro Standartlar</h2>
+    <p class="section-desc">Dasturiy ta'minot sifatini tartibga soluvchi asosiy xalqaro standartlar va sertifikatlar.</p>
+    <div class="standards-cards reveal">
+      <div class="std-card">
+        <div class="std-badge">ISO 9001</div>
+        <div class="std-title">Sifat Menejment Tizimi</div>
+        <p class="std-text">Tashkilotlar sifatni ta'minlash va doimiy yaxshilash uchun qo'llaniladigan xalqaro standart. Mijozlarga yo'nalganlik va jarayon yondashuviga asoslanadi.</p>
+      </div>
+      <div class="std-card">
+        <div class="std-badge">ISO/IEC 25010</div>
+        <div class="std-title">Dasturiy Ta'minot Sifat Modeli</div>
+        <p class="std-text">Dasturiy ta'minot mahsuloti sifatini baholash uchun xarakteristikalar: funksionallik, ishonchlilik, foydalanish qulayligi, samaradorlik, xavfsizlik.</p>
+      </div>
+      <div class="std-card">
+        <div class="std-badge">CMMI</div>
+        <div class="std-title">Qobiliyat Yetuklik Modeli</div>
+        <p class="std-text">Tashkilotning dasturiy ta'minot ishlab chiqish jarayonlari yetukligini baholash va yaxshilash uchun 5 darajali model. SEI tomonidan ishlab chiqilgan.</p>
+      </div>
+      <div class="std-card">
+        <div class="std-badge">ISTQB</div>
+        <div class="std-title">Sinov Sertifikati</div>
+        <p class="std-text">Dasturiy ta'minot sinovcilari uchun xalqaro tan olingan sertifikatlashtirish dasturi. Foundation, Advanced va Expert darajalari mavjud.</p>
+      </div>
+      <div class="std-card">
+        <div class="std-badge">IEEE 730</div>
+        <div class="std-title">Sifat Ta'minoti Rejasi</div>
+        <p class="std-text">Dasturiy ta'minot sifatini ta'minlash rejalari tuzish uchun standart. Sinov jarayonlari, audit va ko'rib chiqish tadbirlarini belgilaydi.</p>
+      </div>
+      <div class="std-card">
+        <div class="std-badge">Six Sigma</div>
+        <div class="std-title">Nuqsonlarni Kamaytirish</div>
+        <p class="std-text">Jarayonlardagi nuqsonlarni million imkoniyat ichida 3.4 taga kamaytirish maqsadini ko'zlagan statistik yondashuv. DMAIC metodologiyasiga asoslanadi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">SQM—Pro</div>
+    <p class="footer-text">Dasturiy ta'minotni ishlab chiqishda sifat boshqarish bo'yicha ma'lumot platformasi</p>
+    <p class="footer-text">© 2026 — Barcha huquqlar himoyalangan</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .process-step').forEach(el => observer.observe(el));
+
+    // Staggered process steps
+    document.querySelectorAll('.process-step').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 0.08}s`;
+    });
+  </script>
+
+</body>
+</html>
